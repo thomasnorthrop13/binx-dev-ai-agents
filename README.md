@@ -1,5 +1,9 @@
 # 🤖 AI AGENTS FOR TRADING
 
+## binx.ai Chatbot
+
+The repository includes a web-based `binx.ai` chatbot in `web/index.html`, backed by the FastAPI `/chat` endpoint in `server/app/main.py`.
+
 
 This project explores the potential of [artificial financial intelligence](https://www.afi.xyz) - a focused implementation of AI for trading and investing research.
 

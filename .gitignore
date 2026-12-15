@@ -46,6 +46,8 @@ ENV/
 *.swo
 .DS_Store
 Thumbs.db
+**/.gradle/
+**/build/
 
 # Logs and Databases
 *.log

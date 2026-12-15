@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Binx AI</title>
+  <style>
+    :root { color-scheme: dark; --bg:#090d1a; --panel:#11182b; --bubble:#1a2340; --accent:#6c63ff; --text:#edf1ff; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; background:var(--bg); color:var(--text); font-family:Inter,system-ui,sans-serif; }
+    .app { max-width:860px; height:100vh; margin:auto; display:flex; flex-direction:column; }
+    header { padding:18px 20px; background:var(--panel); display:flex; align-items:center; justify-content:space-between; }
+    .brand { display:flex; align-items:center; gap:12px; }
+    .brand img { width:52px; height:52px; border-radius:12px; object-fit:cover; }
+    h1 { margin:0; font-size:22px; }
+    .status { color:#9da7c4; font-size:13px; }
+    #messages { flex:1; overflow:auto; padding:20px; }
+    .row { display:flex; margin:8px 0; }
+    .row.user { justify-content:flex-end; }
+    .bubble { max-width:min(720px,78%); padding:12px 15px; background:var(--bubble); border-radius:16px; line-height:1.45; white-space:pre-wrap; }
+    .user .bubble { background:var(--accent); }
+    form { display:flex; gap:10px; padding:12px 20px 18px; background:var(--panel); }
+    input { flex:1; border:0; outline:0; padding:14px 16px; border-radius:12px; background:#1a2340; color:var(--text); font-size:16px; }
+    button { border:0; border-radius:12px; padding:0 20px; background:var(--accent); color:white; font-weight:700; cursor:pointer; }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header><div class="brand"><img src="/assets/moondev.png" alt="Moon Dev"><div><h1>Binx AI</h1><div class="status">Connected assistant</div></div></div></header>
+    <section id="messages" aria-live="polite"></section>
+    <form id="form">
+      <input id="input" autocomplete="off" placeholder="Ask Binx anything..." aria-label="Message">
+      <button type="submit">Send</button>
+    </form>
+  </main>
+  <script>
+    const messages = document.getElementById("messages");
+    const form = document.getElementById("form");
+    const input = document.getElementById("input");
+    const conversationId = "web-" + Math.random().toString(36).slice(2);
+    function add(text, user) {
+      const row = document.createElement("div");
+      row.className = "row" + (user ? " user" : "");
+      const bubble = document.createElement("div");
+      bubble.className = "bubble";
+      bubble.textContent = text;
+      row.appendChild(bubble);
+      messages.appendChild(row);
+      messages.scrollTop = messages.scrollHeight;
+    }
+    add("Hello! I'm Binx AI. Ask me a question or work with me on code.", false);
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = "";
+      add(text, true);
+      try {
+        const response = await fetch("/chat", {
+          method: "POST",
+          headers: {"Content-Type":"application/json"},
+          body: JSON.stringify({message:text, conversation_id:conversationId})
+        });
+        const data = await response.json();
+        add(data.reply || data.detail || "Unexpected server response.", false);
+      } catch (error) {
+        add("Could not reach the Binx AI server.", false);
+      }
+    });
+  </script>
+</body>
+</html>

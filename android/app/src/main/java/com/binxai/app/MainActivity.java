@@ -2,6 +2,7 @@ package com.binxai.app;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.DialogInterface;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.os.Handler;
@@ -83,7 +84,12 @@ public class MainActivity extends Activity {
         settings.setAllCaps(false);
         settings.setTextColor(Color.WHITE);
         settings.setBackgroundColor(Color.parseColor("#6C63FF"));
-        settings.setOnClickListener(v -> showServerDialog());
+        settings.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                showServerDialog();
+            }
+        });
 
         header.addView(titleBlock);
         header.addView(settings);
@@ -122,7 +128,12 @@ public class MainActivity extends Activity {
                 dp(78), dp(48));
         sendParams.leftMargin = dp(8);
         send.setLayoutParams(sendParams);
-        send.setOnClickListener(v -> sendMessage());
+        send.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                sendMessage();
+            }
+        });
 
         input.addTextChangedListener(new TextWatcher() {
             public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
@@ -154,12 +165,15 @@ public class MainActivity extends Activity {
                 .setTitle("Binx AI server")
                 .setMessage("Enter the FastAPI base URL. Leave empty to use offline replies.")
                 .setView(field)
-                .setPositiveButton("Save", (dialog, which) -> {
-                    apiUrl = field.getText().toString().trim().replaceAll("/$", "");
-                    status.setText(apiUrl.isEmpty() ? "Offline assistant" : "Connected to server");
-                    addMessage(apiUrl.isEmpty()
-                            ? "Using offline demo responses."
-                            : "Server set to " + apiUrl, false);
+                .setPositiveButton("Save", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        apiUrl = field.getText().toString().trim().replaceAll("/$", "");
+                        status.setText(apiUrl.isEmpty() ? "Offline assistant" : "Connected to server");
+                        addMessage(apiUrl.isEmpty()
+                                ? "Using offline demo responses."
+                                : "Server set to " + apiUrl, false);
+                    }
                 })
                 .setNegativeButton("Cancel", null)
                 .show();
@@ -173,17 +187,35 @@ public class MainActivity extends Activity {
         addMessage(text, true);
 
         if (apiUrl.isEmpty()) {
-            handler.postDelayed(() -> addMessage(offlineReply(text), false), 500);
+            handler.postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    addMessage(offlineReply(text), false);
+                }
+            }, 500);
             return;
         }
 
-        executor.execute(() -> {
-            try {
-                String reply = requestChat(apiUrl + "/chat", text);
-                handler.post(() -> addMessage(reply, false));
-            } catch (Exception e) {
-                handler.post(() -> addMessage(
-                        "Could not reach the server. Check the URL and try again.", false));
+        final String endpoint = apiUrl + "/chat";
+        executor.execute(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    final String reply = requestChat(endpoint, text);
+                    handler.post(new Runnable() {
+                        @Override
+                        public void run() {
+                            addMessage(reply, false);
+                        }
+                    });
+                } catch (Exception e) {
+                    handler.post(new Runnable() {
+                        @Override
+                        public void run() {
+                            addMessage("Could not reach the server. Check the URL and try again.", false);
+                        }
+                    });
+                }
             }
         });
     }
@@ -254,7 +286,12 @@ public class MainActivity extends Activity {
         bubble.setLayoutParams(params);
         messages.addView(bubble);
 
-        scroller.post(() -> scroller.fullScroll(View.FOCUS_DOWN));
+        scroller.post(new Runnable() {
+            @Override
+            public void run() {
+                scroller.fullScroll(View.FOCUS_DOWN);
+            }
+        });
     }
 
     private int dp(int value) {

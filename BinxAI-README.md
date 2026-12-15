@@ -42,6 +42,11 @@ Studio writes the debug APK under `android/app/build/outputs/apk/debug/`.
 Launch Binx AI, tap **Server**, and enter the HTTPS base URL for the server
 (without `/chat`). The Android app requires HTTPS for network requests.
 
+The ZIP also includes `BinxAI-debug.apk`, an installable debug-signed build
+created with the local Android packaging tools. It has a minimum Android API
+level of 24 and targets API level 28. It is not release-signed; use Android
+Studio and your own signing configuration for a production release.
+
 ## Important limitations
 
 This starter has no user authentication or rate limiting, and conversation

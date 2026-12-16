@@ -75,6 +75,16 @@ def health():
     return {"status": "ok", "app": "Binx AI"}
 
 
+@app.get("/manifest.json")
+def manifest():
+    return FileResponse(WEB_DIR / "manifest.json", media_type="application/manifest+json")
+
+
+@app.get("/sw.js")
+def service_worker():
+    return FileResponse(WEB_DIR / "sw.js", media_type="application/javascript")
+
+
 @app.post("/chat")
 def chat(request: ChatRequest):
     message = request.message.strip()

@@ -2,14 +2,20 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090d1a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Binx AI">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/assets/moondev.png">
   <title>Binx AI</title>
   <style>
     :root { color-scheme: dark; --bg:#090d1a; --panel:#11182b; --bubble:#1a2340; --accent:#6c63ff; --text:#edf1ff; }
     * { box-sizing:border-box; }
-    body { margin:0; min-height:100vh; background:var(--bg); color:var(--text); font-family:Inter,system-ui,sans-serif; }
-    .app { max-width:860px; height:100vh; margin:auto; display:flex; flex-direction:column; }
-    header { padding:18px 20px; background:var(--panel); display:flex; align-items:center; justify-content:space-between; }
+    body { margin:0; min-height:100vh; min-height:100dvh; background:var(--bg); color:var(--text); font-family:Inter,system-ui,sans-serif; }
+    .app { max-width:860px; height:100vh; height:100dvh; margin:auto; display:flex; flex-direction:column; }
+    header { padding:calc(18px + env(safe-area-inset-top)) 20px 18px; background:var(--panel); display:flex; align-items:center; justify-content:space-between; }
     .brand { display:flex; align-items:center; gap:12px; }
     .brand img { width:52px; height:52px; border-radius:12px; object-fit:cover; }
     h1 { margin:0; font-size:22px; }
@@ -19,7 +25,7 @@
     .row.user { justify-content:flex-end; }
     .bubble { max-width:min(720px,78%); padding:12px 15px; background:var(--bubble); border-radius:16px; line-height:1.45; white-space:pre-wrap; }
     .user .bubble { background:var(--accent); }
-    form { display:flex; gap:10px; padding:12px 20px 18px; background:var(--panel); }
+    form { display:flex; gap:10px; padding:12px 20px calc(18px + env(safe-area-inset-bottom)); background:var(--panel); }
     input { flex:1; border:0; outline:0; padding:14px 16px; border-radius:12px; background:#1a2340; color:var(--text); font-size:16px; }
     button { border:0; border-radius:12px; padding:0 20px; background:var(--accent); color:white; font-weight:700; cursor:pointer; }
   </style>
@@ -38,6 +44,9 @@
     const form = document.getElementById("form");
     const input = document.getElementById("input");
     const conversationId = "web-" + Math.random().toString(36).slice(2);
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js"));
+    }
     function add(text, user) {
       const row = document.createElement("div");
       row.className = "row" + (user ? " user" : "");

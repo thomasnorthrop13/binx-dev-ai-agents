@@ -47,6 +47,20 @@ created with the local Android packaging tools. It has a minimum Android API
 level of 24 and targets API level 28. It is not release-signed; use Android
 Studio and your own signing configuration for a production release.
 
+## 4. Build the iPhone app
+
+Open `ios/BinxAI.xcodeproj` on a Mac with Xcode. Select an iPhone simulator or
+device, set your development team in **Signing & Capabilities**, and build/run
+the **Binx AI** target.
+
+The native iPhone app is iOS 16+ and stores the server base URL locally. Tap
+**Server**, enter the HTTPS URL of the FastAPI deployment (without `/chat`),
+then send a message.
+
+The web app can also be installed from Safari: open the HTTPS server URL,
+choose **Share > Add to Home Screen**. The web client includes iPhone safe-area
+support and a standalone PWA manifest.
+
 ## Important limitations
 
 This starter has no user authentication or rate limiting, and conversation

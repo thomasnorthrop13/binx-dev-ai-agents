@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Binx AI</title>
+  <title>binx.ai Chat</title>
   <style>
-    :root { color-scheme: dark; --bg:#090d1a; --panel:#11182b; --bubble:#1a2340; --accent:#6c63ff; --text:#edf1ff; }
+    :root { color-scheme: dark; --bg:#090d1a; --panel:#11182b; --bubble:#1a2340; --accent:#6c63ff; --accent-strong:#8065ff; --text:#edf1ff; --muted:#9da7c4; }
     * { box-sizing:border-box; }
     body { margin:0; min-height:100vh; background:var(--bg); color:var(--text); font-family:Inter,system-ui,sans-serif; }
     .app { max-width:860px; height:100vh; margin:auto; display:flex; flex-direction:column; }
@@ -13,7 +13,7 @@
     .brand { display:flex; align-items:center; gap:12px; }
     .brand img { width:52px; height:52px; border-radius:12px; object-fit:cover; }
     h1 { margin:0; font-size:22px; }
-    .status { color:#9da7c4; font-size:13px; }
+    .status { color:var(--muted); font-size:13px; }
     #messages { flex:1; overflow:auto; padding:20px; }
     .row { display:flex; margin:8px 0; }
     .row.user { justify-content:flex-end; }
@@ -22,39 +22,74 @@
     form { display:flex; gap:10px; padding:12px 20px 18px; background:var(--panel); }
     input { flex:1; border:0; outline:0; padding:14px 16px; border-radius:12px; background:#1a2340; color:var(--text); font-size:16px; }
     button { border:0; border-radius:12px; padding:0 20px; background:var(--accent); color:white; font-weight:700; cursor:pointer; }
+    button:hover { background:var(--accent-strong); }
+    button:disabled { opacity:.55; cursor:not-allowed; }
+    .composer { display:flex; flex-direction:column; background:var(--panel); }
+    .suggestions { display:flex; gap:8px; padding:10px 20px 0; overflow-x:auto; }
+    .suggestions button { flex:none; padding:8px 12px; background:#1a2340; color:var(--text); font-size:13px; font-weight:600; }
+    .suggestions button:hover { background:#252f50; }
+    .row.loading .bubble { color:var(--muted); }
+    .dot { animation: blink 1.2s infinite; }
+    .dot:nth-child(2) { animation-delay:.2s; }
+    .dot:nth-child(3) { animation-delay:.4s; }
+    @keyframes blink { 0%, 20% { opacity:.25; } 50% { opacity:1; } 100% { opacity:.25; } }
+    @media (max-width:600px) { .app { height:100dvh; } .bubble { max-width:88%; } header, form { padding-left:14px; padding-right:14px; } .suggestions { padding-left:14px; padding-right:14px; } }
   </style>
 </head>
 <body>
   <main class="app">
-    <header><div class="brand"><img src="/assets/moondev.png" alt="Moon Dev"><div><h1>Binx AI</h1><div class="status">Connected assistant</div></div></div></header>
+    <header><div class="brand"><img src="/assets/moondev.png" alt="Binx.ai"><div><h1>binx.ai</h1><div class="status">AI chat assistant</div></div></div></header>
     <section id="messages" aria-live="polite"></section>
-    <form id="form">
-      <input id="input" autocomplete="off" placeholder="Ask Binx anything..." aria-label="Message">
-      <button type="submit">Send</button>
-    </form>
+    <div class="composer">
+      <div class="suggestions" aria-label="Suggested prompts">
+        <button type="button" data-prompt="Help me plan a coding project">Plan a project</button>
+        <button type="button" data-prompt="Explain this code and point out issues">Review code</button>
+        <button type="button" data-prompt="Help me debug an error">Debug an error</button>
+      </div>
+      <form id="form">
+        <input id="input" autocomplete="off" placeholder="Message binx.ai..." aria-label="Message">
+        <button id="send" type="submit">Send</button>
+      </form>
+    </div>
   </main>
   <script>
     const messages = document.getElementById("messages");
     const form = document.getElementById("form");
     const input = document.getElementById("input");
+    const send = document.getElementById("send");
     const conversationId = "web-" + Math.random().toString(36).slice(2);
-    function add(text, user) {
+    function add(text, user, loading = false) {
       const row = document.createElement("div");
-      row.className = "row" + (user ? " user" : "");
+      row.className = "row" + (user ? " user" : "") + (loading ? " loading" : "");
       const bubble = document.createElement("div");
       bubble.className = "bubble";
-      bubble.textContent = text;
+      bubble.innerHTML = loading
+        ? '<span class="dot">•</span><span class="dot">•</span><span class="dot">•</span>'
+        : "";
+      if (!loading) bubble.textContent = text;
       row.appendChild(bubble);
       messages.appendChild(row);
       messages.scrollTop = messages.scrollHeight;
+      return row;
     }
-    add("Hello! I'm Binx AI. Ask me a question or work with me on code.", false);
+    add("Hello! I'm binx.ai. How can I help you today?", false);
+
+    document.querySelectorAll("[data-prompt]").forEach((button) => {
+      button.addEventListener("click", () => {
+        input.value = button.dataset.prompt;
+        input.focus();
+      });
+    });
+
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
       const text = input.value.trim();
       if (!text) return;
       input.value = "";
+      send.disabled = true;
+      input.disabled = true;
       add(text, true);
+      const loading = add("", false, true);
       try {
         const response = await fetch("/chat", {
           method: "POST",
@@ -62,9 +97,15 @@
           body: JSON.stringify({message:text, conversation_id:conversationId})
         });
         const data = await response.json();
+        loading.remove();
         add(data.reply || data.detail || "Unexpected server response.", false);
       } catch (error) {
+        loading.remove();
         add("Could not reach the Binx AI server.", false);
+      } finally {
+        send.disabled = false;
+        input.disabled = false;
+        input.focus();
       }
     });
   </script>

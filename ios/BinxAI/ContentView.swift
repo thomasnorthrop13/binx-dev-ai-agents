@@ -24,7 +24,7 @@ struct ContentView: View {
     @State private var messages = [
         ChatMessage(text: "Hello! I'm Binx AI. Ask me a question.", isUser: false)
     ]
-    private let conversationID = "ios-" + UUID().uuidString
+    @State private var conversationID = "ios-" + UUID().uuidString
 
     var body: some View {
         NavigationStack {
@@ -142,7 +142,8 @@ struct ContentView: View {
             messages.append(ChatMessage(text: "Set a server URL in the Server menu.", isUser: false))
             return
         }
-        urlComponents.path = "/chat"
+        let basePath = urlComponents.path.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+        urlComponents.path = basePath.isEmpty ? "/chat" : "/\(basePath)/chat"
         guard let url = urlComponents.url else { return }
 
         isSending = true

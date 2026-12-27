@@ -14,7 +14,7 @@ import time
 import json
 import numpy as np
 import datetime
-import pandas_ta as ta
+from src import ta_utils as ta  # replaces pandas-ta (removed in PR 6)
 from datetime import datetime, timedelta
 from termcolor import colored, cprint
 import solders

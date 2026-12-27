@@ -10,7 +10,7 @@ import requests
 from datetime import datetime, timedelta
 import numpy as np
 import time
-import pandas_ta as ta  # For technical indicators
+from src import ta_utils as ta  # For technical indicators (replaces pandas-ta)
 import traceback
 
 # Constants

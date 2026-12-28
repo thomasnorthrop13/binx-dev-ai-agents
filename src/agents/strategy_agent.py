@@ -56,13 +56,14 @@ class StrategyAgent:
             try:
                 # Import strategies directly
                 from src.strategies.custom.example_strategy import ExampleStrategy
-                from src.strategies.custom.private_my_strategy import MyStrategy
-                
-                # Initialize strategies
-                self.enabled_strategies.extend([
-                    ExampleStrategy(),
-                    MyStrategy()
-                ])
+                self.enabled_strategies.append(ExampleStrategy())
+
+                # Private strategies are optional and not kept in the repo
+                try:
+                    from src.strategies.custom.private_my_strategy import MyStrategy
+                    self.enabled_strategies.append(MyStrategy())
+                except ImportError:
+                    pass
                 
                 print(f"✅ Loaded {len(self.enabled_strategies)} strategies!")
                 for strategy in self.enabled_strategies:
